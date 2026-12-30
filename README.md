@@ -2,22 +2,24 @@
 
 **Which city contracts end soon, and which are spending faster than planned?**
 
-On December 27, 2026, San Francisco had 6,541 active contracts I could use, worth $52.5 billion. 1,080 of them end in June 2027.
+San Francisco has thousands of active contracts worth billions of dollars. This report shows which ones need attention first, using the city's own data, updated every week.
 
 [**See the Live Report**](https://jayveemarcelo.com/work/san-francisco-contracts) on my site, along with how I built it.
 
-![The Ending Soon page. 597 contracts worth $2.18 billion end in the next 90 days, and 1,080 end in June 2027.](images/ending-soon.webp)
+![The Ending Soon page. It shows how many contracts end soon, what they are worth, and the largest ones to plan for.](images/ending-soon.webp)
 
-This project downloads the city's public contract data every week, cleans it, tests it, and saves small files. The Power BI report reads those files.
+Pictures are from an earlier week. Open the live report for current numbers.
+
+This project checks the city's public contract data every morning, cleans it, tests it, and saves small files when there is something new. The Power BI report reads those files.
 
 ## What the Report Shows
 
-- **June is the crunch.** 1,080 contracts end in June 2027. The next busiest month in the year ahead has 344.
-- **597 contracts end within 90 days.** They are worth $2.18 billion, and 38 of them are $10 million or more.
-- **252 contracts are spending fast.** Their paid share is more than 20 points ahead of the time used. Another 778 have no payments yet.
-- **One department holds a quarter of the value.** Public Utilities has $13.9 billion, or 26% of all awards.
+- **Contract end dates bunch up in June.** The city's budget year ends on June 30, so renewals need an early start.
+- **Which contracts end soon.** Pick a window, such as 90 days, to see how many end, what they are worth, and the largest ones to plan for first.
+- **Slow spending is more common than fast spending.** The report compares the share paid with the share of time used and lists the contracts to ask about, including those with no payments yet.
+- **Public Utilities holds the most value.** It is well ahead of any other department.
 
-![The Spending Pace page. 252 contracts are being paid much faster than time is passing, and 778 have no payments yet.](images/spending-pace.webp)
+![The Spending Pace page. It groups contracts by how the share paid compares with the share of time used.](images/spending-pace.webp)
 
 Every contract number in the report opens the city's own record for that contract.
 
@@ -29,8 +31,8 @@ Every contract number in the report opens the city's own record for that contrac
 | 2. Clean and Join | dbt and SQL | The `models/` folder turns the raw rows into one row per contract, using DuckDB |
 | 3. Test | dbt | Tests stop the run if rows are missing, money is lost, or the two city files disagree too much |
 | 4. Save | Python | `export.py` writes the finished tables to `data/`, plus a dated copy to `history/` |
-| 5. Repeat | GitHub Actions | The whole thing runs every Monday. If a test fails, last week's files stay in place |
-| 6. Report | Power BI and DAX | The report reads the files in `data/` and refreshes every Tuesday |
+| 5. Repeat | GitHub Actions | The whole thing runs every morning and saves only when the city has posted something new. If a test fails, the last good files stay in place |
+| 6. Report | Power BI and DAX | The report reads the files in `data/` and refreshes every morning after that |
 
 The city shows only today's amounts. The dated copies in `history/` build a record it doesn't publish.
 
@@ -45,20 +47,19 @@ The city shows only today's amounts. The dated copies in `history/` build a reco
 | `models/` | The SQL, in two layers: `staging/` renames and sets data types, and `marts/` applies the rules |
 | `seeds/` | Plain names for the city's department codes and contract types |
 | `tests/` | The checks written for this data |
-| `.github/workflows/` | The weekly schedule |
+| `.github/workflows/` | The daily schedule |
 
 ## The Finished Tables
 
-| Table | One Row Is | Rows |
-|---|---|---:|
-| `contracts` | An active contract | 6,541 |
-| `contract_suppliers` | A supplier in one role on one contract | 12,084 |
-| `suppliers` | A prime contractor | 3,077 |
-| `set_aside` | An active contract left out of the totals | 32 |
-| `data_checks` | A finding about the data | 7 |
-| `run_info` | Totals about the run | 1 |
-
-Row counts are for data through December 27, 2026, and change each week.
+| Table | One Row Is |
+|---|---|
+| `contracts` | An active contract |
+| `contract_suppliers` | A supplier in one role on one contract |
+| `suppliers` | A prime contractor |
+| `set_aside` | An active contract left out of the totals |
+| `data_checks` | A finding about the data |
+| `run_info` | Totals about the run, including the data date |
+| `headlines` | The main numbers for one data date, shown on my website |
 
 ## The Data Model
 
@@ -79,9 +80,9 @@ The rules that decide spending pace are in dbt, so they are tested before the re
 
 ## What I Learned About the Data
 
-- **Every supplier's row counts.** Payments are split across the team on a contract. Counting only the prime contractor would miss $608.7 million.
-- **A second source agrees.** Paid amounts match the city's separate payments file within 1% on 6,128 of 6,573 active contracts.
-- **Some published amounts can't be right.** 32 active contracts have an award of zero or less, or open orders well above the award. They are listed in `set_aside` and left out of the totals. Nothing is quietly corrected.
+- **Every supplier's row counts.** Payments are split across the team on a contract. Counting only the prime contractor would miss hundreds of millions of dollars.
+- **A second source agrees.** Paid amounts match the city's separate payments file within 1% on at least 90% of active contracts. If that ever drops lower, the run stops.
+- **Some published amounts can't be right.** A few active contracts have an award of zero or less, or open orders well above the award. They are listed in `set_aside` and left out of the totals. Nothing is quietly corrected.
 
 ## Try It
 
@@ -100,8 +101,7 @@ It needs Python 3.13, no account, and no API key. The download takes about a min
 
 ## Limitations
 
-- The numbers and pictures on this page are from December 27, 2026. The live report changes each week.
-- Active means started and not ended on the data date. 338 contracts have no end date and are left out.
+- Active means started and not ended on the data date. Contracts with no end date are left out.
 - Contracts that started before July 2017 carry only their unused balance, so they aren't compared on spending pace.
 - Supplier names are combined only when they differ by case, punctuation, or a missing ending such as Inc.
 - Spending faster or slower than time passing is a reason to look. It doesn't mean anything is wrong.
