@@ -4,7 +4,7 @@
 
 On December 27, 2026, San Francisco had 6,541 active contracts I could use, worth $52.5 billion. 1,080 of them end in June 2027.
 
-[**See the Live Report**](https://app.powerbi.com/view?r=eyJrIjoiMWViNDI3OWQtNzEzNi00NTFlLWJjMmUtMGM4N2E4NjdkMGVhIiwidCI6IjBiNTNiZjNhLTcyMTAtNDdlOC1iZGRhLWZhMWNhYmRiNTNlYSJ9). It opens in the browser with no sign-in.
+[**See the Live Report**](https://jayveemarcelo.com/work/san-francisco-contracts) on my site, along with how I built it.
 
 ![The Ending Soon page. 597 contracts worth $2.18 billion end in the next 90 days, and 1,080 end in June 2027.](images/ending-soon.webp)
 
