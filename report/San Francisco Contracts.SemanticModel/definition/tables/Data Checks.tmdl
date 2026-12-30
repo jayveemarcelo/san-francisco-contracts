@@ -1,0 +1,44 @@
+/// What the checks found, in page order.
+table 'Data Checks'
+	lineageTag: 2306b7b2-acdd-4538-9bdc-0fe17303b552
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		lineageTag: b214850d-ad45-4c5f-b4e7-372d38833f6b
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+	column Finding
+		dataType: string
+		lineageTag: fb3552a7-a72c-4f54-b3c3-98e80290109a
+		summarizeBy: none
+		sourceColumn: Finding
+		sortByColumn: 'Sort Order'
+
+	column Amount
+		dataType: string
+		lineageTag: c6456d2a-4565-4aab-8f64-c60583a839cc
+		summarizeBy: none
+		sourceColumn: Amount
+
+	column 'What the Report Does'
+		dataType: string
+		lineageTag: 90c5b748-852d-4cda-a861-a558cdaa8e2c
+		summarizeBy: none
+		sourceColumn: What the Report Does
+
+	partition 'Data Checks' = m
+		mode: import
+		source =
+				let
+				    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = "jayveemarcelo/san-francisco-contracts/main/data/data_checks.csv"]),
+				    Rows = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars = true]),
+				    Picked = Table.SelectColumns(Headers, {"sort_order", "finding", "amount", "what_the_report_does"}),
+				    Named = Table.RenameColumns(Picked, {{"sort_order", "Sort Order"}, {"finding", "Finding"}, {"amount", "Amount"}, {"what_the_report_does", "What the Report Does"}}),
+				    Blanks = Table.ReplaceValue(Named, "", null, Replacer.ReplaceValue, {"Sort Order", "Finding", "Amount", "What the Report Does"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Sort Order", Int64.Type}, {"Finding", type text}, {"Amount", type text}, {"What the Report Does", type text}}, "en-US")
+				in
+				    Typed
+

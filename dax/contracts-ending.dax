@@ -1,0 +1,10 @@
+Contracts Ending =
+VAR _Days = [Window Days]
+RETURN
+    CALCULATE ( [Active Contracts], KEEPFILTERS ( Contracts[Days to End] <= _Days ) )
+
+Window Days =
+SELECTEDVALUE ( 'Ending Window'[Days], 90 )
+
+Active Contracts =
+COUNTROWS ( Contracts )

@@ -1,0 +1,32 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Award Size","Calendar","Contract Suppliers","Contract Types","Contracts","Data Checks","Departments","Ending Window","Key Measures","Run Info","Set Aside","Spending Pace","Suppliers"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table 'Award Size'
+ref table Calendar
+ref table 'Contract Suppliers'
+ref table 'Contract Types'
+ref table Contracts
+ref table 'Data Checks'
+ref table Departments
+ref table 'Ending Window'
+ref table 'Key Measures'
+ref table 'Run Info'
+ref table 'Set Aside'
+ref table 'Spending Pace'
+ref table Suppliers
+
+ref cultureInfo en-US
+

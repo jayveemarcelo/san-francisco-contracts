@@ -1,0 +1,174 @@
+/// One row per active contract. The city's supplier rows are added up before they get here.
+table Contracts
+	lineageTag: 9928c1b0-65df-468e-bef4-83194eea96da
+
+	column 'Contract Number'
+		dataType: string
+		isKey
+		lineageTag: b37de67a-0fd2-43a9-baf6-56a951db1b42
+		summarizeBy: none
+		sourceColumn: Contract Number
+
+	column Contract
+		dataType: string
+		lineageTag: 4a451fbf-677c-4436-a096-dae893ba3109
+		summarizeBy: none
+		sourceColumn: Contract
+
+	column 'Supplier ID'
+		dataType: int64
+		isHidden
+		lineageTag: 1e8a1bdb-703d-4439-aa83-bb868d9aad6c
+		summarizeBy: none
+		sourceColumn: Supplier ID
+
+	column Department
+		dataType: string
+		isHidden
+		lineageTag: d612e5d8-ef5b-4008-878f-505192eb6add
+		summarizeBy: none
+		sourceColumn: Department
+
+	column 'Contract Type'
+		dataType: string
+		isHidden
+		lineageTag: 2f76f1ff-8b65-4a6e-84fa-90166fe7c6ce
+		summarizeBy: none
+		sourceColumn: Contract Type
+
+	column 'Award Size'
+		dataType: string
+		isHidden
+		lineageTag: 0923628a-f9b3-4fc1-85c9-46b4fe6b13eb
+		summarizeBy: none
+		sourceColumn: Award Size
+
+	column 'Spending Pace'
+		dataType: string
+		isHidden
+		lineageTag: b05c982a-8415-4640-acd5-7a0145c53758
+		summarizeBy: none
+		sourceColumn: Spending Pace
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: e6822423-aefb-447f-8e7f-788a74a97d0c
+		summarizeBy: none
+		sourceColumn: Start Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'End Date'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 848262cd-832f-49f0-a5db-3f0352a842c1
+		summarizeBy: none
+		sourceColumn: End Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Days to End'
+		dataType: int64
+		isHidden
+		lineageTag: 55507081-8d75-4abc-9d4b-d4ba8266598a
+		summarizeBy: none
+		sourceColumn: Days to End
+
+	column 'Time Used Share'
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 9a7bd996-e78f-4465-9976-86b95f35eb97
+		summarizeBy: none
+		sourceColumn: Time Used Share
+
+	column 'Awarded Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: fad335c7-56ad-46e6-b952-27f60c6b1187
+		summarizeBy: none
+		sourceColumn: Awarded Amount
+
+	column 'Paid Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 546df619-082d-4464-bc9a-3668d79a2b28
+		summarizeBy: none
+		sourceColumn: Paid Amount
+
+	column 'Open Orders Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 7c17e0d1-e4a4-49ed-8f47-de8b30438e44
+		summarizeBy: none
+		sourceColumn: Open Orders Amount
+
+	column 'Left Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: d4546074-6121-4dc9-b70b-b467a4475e3e
+		summarizeBy: none
+		sourceColumn: Left Amount
+
+	column 'Local Business Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 41811189-9b7b-4019-abdb-08b7a8bfbf48
+		summarizeBy: none
+		sourceColumn: Local Business Amount
+
+	column Nonprofit
+		dataType: string
+		lineageTag: f69d7039-cb39-45f4-909a-dbac80a79ffa
+		summarizeBy: none
+		sourceColumn: Nonprofit
+
+	column 'Suppliers on Contract'
+		dataType: int64
+		lineageTag: af23e51b-ad30-4e54-bcec-3bd76a49ff73
+		summarizeBy: none
+		sourceColumn: Suppliers on Contract
+
+	column 'Payments File Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 6d20d9ec-0776-452e-a0e8-855cc6b85baa
+		summarizeBy: none
+		sourceColumn: Payments File Amount
+
+	column 'Payments Match'
+		dataType: string
+		lineageTag: afe80102-2908-4004-b674-5c37fc7064f8
+		summarizeBy: none
+		sourceColumn: Payments Match
+
+	/// What the contract picker searches: title, supplier, and number.
+	column 'Contract Search' = Contracts[Contract] & " | " & RELATED ( Suppliers[Supplier] ) & " | " & Contracts[Contract Number]
+		dataType: string
+		lineageTag: baaeb75b-6735-437e-bd01-50a0ff704f64
+		summarizeBy: none
+
+	partition Contracts = m
+		mode: import
+		source =
+				let
+				    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = "jayveemarcelo/san-francisco-contracts/main/data/contracts.csv"]),
+				    Rows = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars = true]),
+				    Picked = Table.SelectColumns(Headers, {"contract_number", "contract_title", "supplier_id", "department", "contract_type", "award_size", "spending_pace", "start_date", "end_date", "days_left", "time_used", "awarded", "paid", "open_orders", "left_to_spend", "local_business_awarded", "is_nonprofit", "suppliers_on_contract", "payments_file_paid", "payments_match"}),
+				    Named = Table.RenameColumns(Picked, {{"contract_number", "Contract Number"}, {"contract_title", "Contract"}, {"supplier_id", "Supplier ID"}, {"department", "Department"}, {"contract_type", "Contract Type"}, {"award_size", "Award Size"}, {"spending_pace", "Spending Pace"}, {"start_date", "Start Date"}, {"end_date", "End Date"}, {"days_left", "Days to End"}, {"time_used", "Time Used Share"}, {"awarded", "Awarded Amount"}, {"paid", "Paid Amount"}, {"open_orders", "Open Orders Amount"}, {"left_to_spend", "Left Amount"}, {"local_business_awarded", "Local Business Amount"}, {"is_nonprofit", "Nonprofit"}, {"suppliers_on_contract", "Suppliers on Contract"}, {"payments_file_paid", "Payments File Amount"}, {"payments_match", "Payments Match"}}),
+				    Blanks = Table.ReplaceValue(Named, "", null, Replacer.ReplaceValue, {"Contract Number", "Contract", "Supplier ID", "Department", "Contract Type", "Award Size", "Spending Pace", "Start Date", "End Date", "Days to End", "Time Used Share", "Awarded Amount", "Paid Amount", "Open Orders Amount", "Left Amount", "Local Business Amount", "Nonprofit", "Suppliers on Contract", "Payments File Amount", "Payments Match"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Contract Number", type text}, {"Contract", type text}, {"Supplier ID", Int64.Type}, {"Department", type text}, {"Contract Type", type text}, {"Award Size", type text}, {"Spending Pace", type text}, {"Start Date", type date}, {"End Date", type date}, {"Days to End", Int64.Type}, {"Time Used Share", type number}, {"Awarded Amount", type number}, {"Paid Amount", type number}, {"Open Orders Amount", type number}, {"Left Amount", type number}, {"Local Business Amount", type number}, {"Nonprofit", type text}, {"Suppliers on Contract", Int64.Type}, {"Payments File Amount", type number}, {"Payments Match", type text}}, "en-US"),
+				    YesNo = Table.TransformColumns(Typed, {{"Nonprofit", each if _ = "true" then "Yes" else "No", type text}, {"Payments Match", each if _ = "true" then "Yes" else "No", type text}})
+				in
+				    YesNo
+
+	annotation PBI_ResultType = Table
+

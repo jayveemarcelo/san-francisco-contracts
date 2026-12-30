@@ -1,0 +1,12 @@
+Ending Headline =
+VAR _Count = [Contracts Ending]
+VAR _Top = TOPN ( 1, ADDCOLUMNS ( VALUES ( Departments[Department] ), "@Value", [Contracts Ending] ), [@Value], DESC )
+VAR _Days = FORMAT ( [Window Days], "0" )
+VAR _Many = COUNTROWS ( FILTER ( VALUES ( Departments[Department] ), [Contracts Ending] > 0 ) ) > 1
+RETURN
+    IF (
+        ISBLANK ( _Count ),
+        "No contracts end in the next " & _Days & " days.",
+        FORMAT ( _Count, "#,0" ) & IF ( _Count = 1, " contract ends", " contracts end" ) & " in the next " & _Days & " days."
+            & IF ( _Many, " " & CONCATENATEX ( _Top, Departments[Department], " and ", Departments[Department], ASC ) & IF ( COUNTROWS ( _Top ) = 1, " has the most, with ", " tie for the most, with " ) & FORMAT ( MAXX ( _Top, [@Value] ), "#,0" ) & IF ( COUNTROWS ( _Top ) = 1, ".", " each." ) )
+    )

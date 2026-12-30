@@ -1,0 +1,28 @@
+relationship 25c718bf-2a6f-c35e-7e8f-8ba9fbb39a96
+	fromColumn: Contracts.'Supplier ID'
+	toColumn: Suppliers.'Supplier ID'
+
+relationship d69eea43-572d-6bce-e84d-701b9052a593
+	fromColumn: Contracts.Department
+	toColumn: Departments.Department
+
+relationship 49ee808e-7ddf-91cc-54db-8224c079d21d
+	fromColumn: Contracts.'Contract Type'
+	toColumn: 'Contract Types'.'Contract Type'
+
+relationship 6278ecd2-ff18-1433-290c-1a194f28ae9c
+	fromColumn: Contracts.'Award Size'
+	toColumn: 'Award Size'.'Award Size'
+
+relationship aae5f379-e814-3331-9d26-0d10dc789f97
+	fromColumn: Contracts.'Spending Pace'
+	toColumn: 'Spending Pace'.'Spending Pace'
+
+relationship e0f2214e-b7c5-5177-4496-a32d6f2e315f
+	fromColumn: Contracts.'End Date'
+	toColumn: Calendar.Date
+
+relationship 7a444931-3841-6df4-c7b1-95b05b68b3bf
+	fromColumn: 'Contract Suppliers'.'Contract Number'
+	toColumn: Contracts.'Contract Number'
+

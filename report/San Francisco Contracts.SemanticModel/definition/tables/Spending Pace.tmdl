@@ -1,0 +1,49 @@
+/// Groups that compare the share paid with the share of time used.
+table 'Spending Pace'
+	lineageTag: ebad307c-a7e2-417f-b049-57ef45d4eca6
+
+	column 'Spending Pace'
+		dataType: string
+		isKey
+		lineageTag: 42f372fa-79a4-49b8-a75d-19cd207e0e72
+		summarizeBy: none
+		sourceColumn: Spending Pace
+		sortByColumn: 'Sort Order'
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		lineageTag: 713cad34-b7ac-43e6-a910-9072ba592c51
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+	column Compared
+		dataType: string
+		isHidden
+		lineageTag: 941a21be-b497-4516-b836-c610c4ded3d1
+		summarizeBy: none
+		sourceColumn: Compared
+
+	column Color
+		dataType: string
+		isHidden
+		lineageTag: 0fc1dce6-f5a4-4363-871f-88344ab2a31f
+		summarizeBy: none
+		sourceColumn: Color
+
+	partition 'Spending Pace' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Spending Pace" = text, #"Sort Order" = Int64.Type, #"Compared" = text, #"Color" = text], {
+				        {"Spending Fast", 1, "Yes", "#A2321F"},
+				        {"On Pace", 2, "Yes", "#36798F"},
+				        {"Spending Slowly", 3, "Yes", "#B7791F"},
+				        {"Nothing Paid Yet", 4, "Yes", "#9FAEB9"},
+				        {"Fully Paid", 5, "Yes", "#17212D"},
+				        {"Just Started", 6, "No", "#CDD4DA"},
+				        {"Not Compared", 7, "No", "#CDD4DA"}
+				    })
+				in
+				    Source
+

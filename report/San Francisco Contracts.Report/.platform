@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "San Francisco Contracts"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7cb8881f-5903-412c-a6cd-a66afb7edfbe"
+  }
+}

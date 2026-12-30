@@ -4,7 +4,22 @@
 
 On December 27, 2026, San Francisco had 6,541 active contracts I could use, worth $52.5 billion. 1,080 of them end in June 2027.
 
-This project downloads the city's public contract data every week, cleans it, tests it, and saves small files that a Power BI report reads. The report is in progress.
+[**See the Live Report**](https://app.powerbi.com/view?r=eyJrIjoiMWViNDI3OWQtNzEzNi00NTFlLWJjMmUtMGM4N2E4NjdkMGVhIiwidCI6IjBiNTNiZjNhLTcyMTAtNDdlOC1iZGRhLWZhMWNhYmRiNTNlYSJ9). It opens in the browser with no sign-in.
+
+![The Ending Soon page. 597 contracts worth $2.18 billion end in the next 90 days, and 1,080 end in June 2027.](images/ending-soon.webp)
+
+This project downloads the city's public contract data every week, cleans it, tests it, and saves small files. The Power BI report reads those files.
+
+## What the Report Shows
+
+- **June is the crunch.** 1,080 contracts end in June 2027. The next busiest month in the year ahead has 344.
+- **597 contracts end within 90 days.** They are worth $2.18 billion, and 38 of them are $10 million or more.
+- **252 contracts are spending fast.** Their paid share is more than 20 points ahead of the time used. Another 778 have no payments yet.
+- **One department holds a quarter of the value.** Public Utilities has $13.9 billion, or 26% of all awards.
+
+![The Spending Pace page. 252 contracts are being paid much faster than time is passing, and 778 have no payments yet.](images/spending-pace.webp)
+
+Every contract number in the report opens the city's own record for that contract.
 
 ## How It Works
 
@@ -15,6 +30,7 @@ This project downloads the city's public contract data every week, cleans it, te
 | 3. Test | dbt | Tests stop the run if rows are missing, money is lost, or the two city files disagree too much |
 | 4. Save | Python | `export.py` writes the finished tables to `data/`, plus a dated copy to `history/` |
 | 5. Repeat | GitHub Actions | The whole thing runs every Monday. If a test fails, last week's files stay in place |
+| 6. Report | Power BI and DAX | The report reads the files in `data/` and refreshes every Tuesday |
 
 The city shows only today's amounts. The dated copies in `history/` build a record it doesn't publish.
 
@@ -22,6 +38,8 @@ The city shows only today's amounts. The dated copies in `history/` build a reco
 
 | Folder | What It Holds |
 |---|---|
+| `report/` | The Power BI project: eight pages plus a drill-through page, the data model, and every measure, saved as text files |
+| `dax/` | The three calculations worth reading first |
 | `data/` | The finished CSV files |
 | `history/` | One small file for each data date |
 | `models/` | The SQL, in two layers: `staging/` renames and sets data types, and `marts/` applies the rules |
@@ -42,6 +60,23 @@ The city shows only today's amounts. The dated copies in `history/` build a reco
 
 Row counts are for data through December 27, 2026, and change each week.
 
+## The Data Model
+
+One row in Contracts is one active contract. Everything else describes it, and every relationship filters one way.
+
+| Table | One Row Is |
+|---|---|
+| Contracts | An active contract |
+| Suppliers | A prime contractor |
+| Departments | A city department |
+| Contract Types | A type of contract |
+| Award Size | A range of award amounts |
+| Spending Pace | A group, from Spending Fast to Not Compared |
+| Calendar | A day, matched to the contract's end date |
+| Contract Suppliers | A supplier in one role on one contract, filtered by Contracts |
+
+The rules that decide spending pace are in dbt, so they are tested before the report sees them. The report's measures total, rank, and compare them.
+
 ## What I Learned About the Data
 
 - **Every supplier's row counts.** Payments are split across the team on a contract. Counting only the prime contractor would miss $608.7 million.
@@ -49,6 +84,10 @@ Row counts are for data through December 27, 2026, and change each week.
 - **Some published amounts can't be right.** 32 active contracts have an award of zero or less, or open orders well above the award. They are listed in `set_aside` and left out of the totals. Nothing is quietly corrected.
 
 ## Try It
+
+**The report:** download this repository, extract it, and open `report/San Francisco Contracts.pbip` in Power BI Desktop on Windows. Select Refresh. If it asks how to connect, choose Anonymous.
+
+**The data pipeline:**
 
 ```
 pip install -r requirements.txt
@@ -61,6 +100,7 @@ It needs Python 3.13, no account, and no API key. The download takes about a min
 
 ## Limitations
 
+- The numbers and pictures on this page are from December 27, 2026. The live report changes each week.
 - Active means started and not ended on the data date. 338 contracts have no end date and are left out.
 - Contracts that started before July 2017 carry only their unused balance, so they aren't compared on spending pace.
 - Supplier names are combined only when they differ by case, punctuation, or a missing ending such as Inc.

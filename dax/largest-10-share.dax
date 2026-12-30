@@ -1,0 +1,9 @@
+Largest 10 Share =
+VAR _Top =
+    TOPN (
+        10,
+        ADDCOLUMNS ( VALUES ( Suppliers[Supplier] ), "@Value", [Awarded] ),
+        [@Value], DESC
+    )
+RETURN
+    DIVIDE ( SUMX ( _Top, [@Value] ), [Awarded] )

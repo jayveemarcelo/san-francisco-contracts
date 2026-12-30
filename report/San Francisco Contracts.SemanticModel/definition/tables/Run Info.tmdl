@@ -1,0 +1,99 @@
+/// One row of totals about the latest run.
+table 'Run Info'
+	lineageTag: 82e44e0c-914f-4800-81c6-621b22646be4
+
+	column 'Data Date'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 72a06ff3-6655-45ed-aab3-e0fbe1c8bde4
+		summarizeBy: none
+		sourceColumn: Data Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Supplier Rows'
+		dataType: int64
+		isHidden
+		lineageTag: 6b7b81f7-8109-4855-9ef6-a51c4f243dfc
+		summarizeBy: none
+		sourceColumn: Supplier Rows
+
+	column 'Contracts Published'
+		dataType: int64
+		isHidden
+		lineageTag: 83bb45e3-8d7b-4da2-9f2e-a795b6c7635e
+		summarizeBy: none
+		sourceColumn: Contracts Published
+
+	column 'Contracts Ended'
+		dataType: int64
+		isHidden
+		lineageTag: ac2a34c8-7f96-4b3a-9932-8782f5ff16b5
+		summarizeBy: none
+		sourceColumn: Contracts Ended
+
+	column 'Contracts Without Dates'
+		dataType: int64
+		isHidden
+		lineageTag: 3b7e3fe5-8908-45a5-bfa1-99ccd2ea9af8
+		summarizeBy: none
+		sourceColumn: Contracts Without Dates
+
+	column 'Contracts Active'
+		dataType: int64
+		isHidden
+		lineageTag: 0a974633-7798-4f50-9692-390337a37480
+		summarizeBy: none
+		sourceColumn: Contracts Active
+
+	column 'Contracts Used'
+		dataType: int64
+		isHidden
+		lineageTag: 4d0584fc-bbd0-4f81-aec0-65a1e4516822
+		summarizeBy: none
+		sourceColumn: Contracts Used
+
+	column 'Contracts Set Aside'
+		dataType: int64
+		isHidden
+		lineageTag: 429021e7-d98d-47a9-a44b-d494fa83cbee
+		summarizeBy: none
+		sourceColumn: Contracts Set Aside
+
+	column 'Contracts Matched'
+		dataType: int64
+		isHidden
+		lineageTag: ad396792-10ae-4103-a794-7904d3083662
+		summarizeBy: none
+		sourceColumn: Contracts Matched
+
+	column 'Paid Contracts File'
+		dataType: double
+		isHidden
+		lineageTag: 9f5e8a6d-3875-48a9-aeda-76c657b5e2ed
+		summarizeBy: none
+		sourceColumn: Paid Contracts File
+
+	column 'Paid Payments File'
+		dataType: double
+		isHidden
+		lineageTag: de7e1688-45a7-4495-be3b-c9c64ff1b20d
+		summarizeBy: none
+		sourceColumn: Paid Payments File
+
+	partition 'Run Info' = m
+		mode: import
+		source =
+				let
+				    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = "jayveemarcelo/san-francisco-contracts/main/data/run_info.csv"]),
+				    Rows = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars = true]),
+				    Picked = Table.SelectColumns(Headers, {"data_date", "supplier_rows", "contracts_published", "contracts_ended", "contracts_without_dates", "contracts_active", "contracts_used", "contracts_set_aside", "contracts_matched", "paid_contracts_file", "paid_payments_file"}),
+				    Named = Table.RenameColumns(Picked, {{"data_date", "Data Date"}, {"supplier_rows", "Supplier Rows"}, {"contracts_published", "Contracts Published"}, {"contracts_ended", "Contracts Ended"}, {"contracts_without_dates", "Contracts Without Dates"}, {"contracts_active", "Contracts Active"}, {"contracts_used", "Contracts Used"}, {"contracts_set_aside", "Contracts Set Aside"}, {"contracts_matched", "Contracts Matched"}, {"paid_contracts_file", "Paid Contracts File"}, {"paid_payments_file", "Paid Payments File"}}),
+				    Blanks = Table.ReplaceValue(Named, "", null, Replacer.ReplaceValue, {"Data Date", "Supplier Rows", "Contracts Published", "Contracts Ended", "Contracts Without Dates", "Contracts Active", "Contracts Used", "Contracts Set Aside", "Contracts Matched", "Paid Contracts File", "Paid Payments File"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Data Date", type date}, {"Supplier Rows", Int64.Type}, {"Contracts Published", Int64.Type}, {"Contracts Ended", Int64.Type}, {"Contracts Without Dates", Int64.Type}, {"Contracts Active", Int64.Type}, {"Contracts Used", Int64.Type}, {"Contracts Set Aside", Int64.Type}, {"Contracts Matched", Int64.Type}, {"Paid Contracts File", type number}, {"Paid Payments File", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

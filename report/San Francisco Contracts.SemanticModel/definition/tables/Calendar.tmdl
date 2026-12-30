@@ -1,0 +1,108 @@
+/// Every date from January 1 of the data year through the last contract end date.
+table Calendar
+	lineageTag: 1bfbf399-d246-479f-bed6-58fbfd7b0aa8
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: mmm d, yyyy
+		lineageTag: aec44a1d-1ac0-406b-99b4-b91275221649
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b380c5a-961d-4b0c-8556-24def3aedece
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Year Group'
+		dataType: string
+		lineageTag: 3b2f925d-e733-4dd1-99b3-ac23a8e5f4f7
+		summarizeBy: none
+		sourceColumn: Year Group
+		sortByColumn: 'Year Group Order'
+
+	column 'Year Group Order'
+		dataType: int64
+		isHidden
+		lineageTag: ffc5c6e6-ccd5-40c6-8b6d-d191247da962
+		summarizeBy: none
+		sourceColumn: Year Group Order
+
+	column Month
+		dataType: string
+		lineageTag: ffbfe398-41e5-4aaf-8cff-fce1e6279303
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: b07a4702-38b7-4bc2-987e-51493ab415e0
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Start'
+
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: mmm d, yyyy
+		lineageTag: e6b10a4e-4684-4ecb-aa12-b728d3bb01ed
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Week Starting'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: caf85acb-f653-4710-8689-284c55d5f80b
+		summarizeBy: none
+		sourceColumn: Week Starting
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'In Next 52 Weeks'
+		dataType: string
+		isHidden
+		lineageTag: e828f426-6da9-40f9-86b9-248b6ca308e1
+		summarizeBy: none
+		sourceColumn: In Next 52 Weeks
+
+	column 'In Next 365 Days'
+		dataType: string
+		isHidden
+		lineageTag: 732f7bad-ea8e-47c2-832b-1d28afc8802b
+		summarizeBy: none
+		sourceColumn: In Next 365 Days
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+				    DataDate = #"Run Info"{0}[Data Date],
+				    FirstDate = #date(Date.Year(DataDate), 1, 1),
+				    LastDate = List.Max(Contracts[End Date]),
+				    Days = List.Dates(FirstDate, Duration.Days(LastDate - FirstDate) + 1, #duration(1, 0, 0, 0)),
+				    Source = Table.FromList(Days, Splitter.SplitByNothing(), type table [Date = date]),
+				    AddYear = Table.AddColumn(Source, "Year", each Date.Year([Date]), Int64.Type),
+				    // Five single years, then everything later in one group
+				    AddOrder = Table.AddColumn(AddYear, "Year Group Order", each List.Min({[Year] - Date.Year(DataDate), 5}), Int64.Type),
+				    AddGroup = Table.AddColumn(AddOrder, "Year Group", each if [Year Group Order] < 5 then Text.From([Year]) else Text.From(Date.Year(DataDate) + 5) & "+", type text),
+				    AddMonth = Table.AddColumn(AddGroup, "Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+				    AddMonthName = Table.AddColumn(AddMonth, "Month Name", each Date.ToText([Date], "MMMM yyyy", "en-US"), type text),
+				    AddMonthStart = Table.AddColumn(AddMonthName, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    // Weeks are counted from the data date, so the first one is always a full week
+				    AddAhead = Table.AddColumn(AddMonthStart, "Days Ahead", each Duration.Days([Date] - DataDate), Int64.Type),
+				    AddWeek = Table.AddColumn(AddAhead, "Week Starting", each Date.AddDays(DataDate, 7 * Number.RoundDown([Days Ahead] / 7)), type date),
+				    AddWeeks = Table.AddColumn(AddWeek, "In Next 52 Weeks", each if [Days Ahead] >= 0 and [Days Ahead] < 364 then "Yes" else "No", type text),
+				    AddDays = Table.AddColumn(AddWeeks, "In Next 365 Days", each if [Days Ahead] >= 0 and [Days Ahead] <= 365 then "Yes" else "No", type text),
+				    Result = Table.RemoveColumns(AddDays, {"Days Ahead"})
+				in
+				    Result
+

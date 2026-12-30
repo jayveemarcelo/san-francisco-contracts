@@ -1,0 +1,992 @@
+/// All calculations in one place.
+table 'Key Measures'
+	lineageTag: 8989249f-9202-4579-9d54-d0f20c76af5e
+
+	/// Contracts that have started and not ended on the data date.
+	measure 'Active Contracts' = COUNTROWS ( Contracts )
+		formatString: #,0
+		displayFolder: Contracts
+		lineageTag: 6c48d6f6-954a-46a6-b01f-dad8ea61d4d0
+
+	/// Full approved value, added across every supplier on the contract.
+	measure Awarded = SUM ( Contracts[Awarded Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Contracts
+		lineageTag: c54e0328-7447-4117-b5a2-e4f993558c6b
+
+	/// All payments to date.
+	measure Paid = SUM ( Contracts[Paid Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Contracts
+		lineageTag: f23ad572-29e3-41b5-acb0-1c14e2103460
+
+	/// Purchase orders placed and not paid yet.
+	measure 'Open Orders' = SUM ( Contracts[Open Orders Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Contracts
+		lineageTag: d9e7b60d-76dc-4b16-848f-f6c3d6967e8e
+
+	/// Awarded, minus paid, minus open orders.
+	measure Left = SUM ( Contracts[Left Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Contracts
+		lineageTag: d5948dc4-c0d8-44c2-9660-56f2a46c4820
+
+	/// Share of the award that has been paid.
+	measure 'Paid %' = DIVIDE ( [Paid], [Awarded] )
+		formatString: 0%
+		displayFolder: Contracts
+		lineageTag: 302e7b4c-1809-4c09-8df8-337a8932a76e
+
+	/// Share of the contract term that has passed.
+	measure 'Time Used' = AVERAGE ( Contracts[Time Used Share] )
+		formatString: 0%
+		displayFolder: Contracts
+		lineageTag: 832b3b4e-bfeb-4e45-9d9f-5bc3454c5365
+
+	/// Days from the data date to the end date.
+	measure 'Days Left' = MIN ( Contracts[Days to End] )
+		formatString: #,0
+		displayFolder: Contracts
+		lineageTag: 38950c7c-c7f0-4a47-9d96-6d3eb265d076
+
+	/// Red when more was paid and ordered than awarded.
+	measure 'Left Color' = IF ( [Left] < -1, "#A2321F", "#17212D" )
+		displayFolder: Contracts
+		lineageTag: c1584d95-d85a-4a10-8b4d-bd8989112b49
+
+	/// Date of the city's file.
+	measure 'Data Date' = CALCULATE ( MAX ( 'Run Info'[Data Date] ), REMOVEFILTERS () )
+		formatString: mmm d, yyyy
+		displayFolder: Dates
+		lineageTag: 48031dab-8981-4525-a88e-95542f541a18
+
+	/// The data date as text.
+	measure 'Data Date Text' = FORMAT ( [Data Date], "mmm d, yyyy" )
+		displayFolder: Dates
+		lineageTag: 4ab8c44e-abe4-4f8e-927a-42650db43cd9
+
+	/// Active contracts, for the card.
+	measure 'Active Contracts Card' = FORMAT ( [Active Contracts] + 0, "#,0" )
+		displayFolder: Cards
+		lineageTag: 88859c53-5ce5-4d41-8d50-509d08b4bbae
+
+	/// Awarded, for the card.
+	measure 'Awarded Card' =
+			VAR _V = [Awarded] + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: 41e00235-0997-491e-ac86-b1fd93962238
+
+	/// Paid, for the card.
+	measure 'Paid Card' =
+			VAR _V = [Paid] + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: 51f1cf66-0d13-4ed4-bba5-8c94fb476599
+
+	/// Open Orders, for the card.
+	measure 'Open Orders Card' =
+			VAR _V = [Open Orders] + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: cb1c1cd9-0c72-48f6-9cdd-5c47013f91e4
+
+	/// Left, for the card.
+	measure 'Left Card' =
+			VAR _V = [Left] + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: fe3b1827-182e-4911-9604-f6cbe8d556f9
+
+	/// Card note.
+	measure 'As Of Note' = "As of " & [Data Date Text]
+		displayFolder: Notes
+		lineageTag: 5dfba422-ff72-4d3c-a8d4-24d788ad4c9f
+
+	/// Card note.
+	measure 'Award Note' = "Full value of active contracts"
+		displayFolder: Notes
+		lineageTag: 1196ff4d-9c48-499a-944e-84c53214411d
+
+	/// Card note.
+	measure 'Paid Note' = FORMAT ( [Paid %] + 0, "0%" ) & " of awarded"
+		displayFolder: Notes
+		lineageTag: 126e75d3-ff53-4d4f-9620-c210074c680c
+
+	/// Card note.
+	measure 'Orders Note' = "Ordered, not paid yet"
+		displayFolder: Notes
+		lineageTag: afc1c4f1-b29f-4f83-a418-f38305d97f02
+
+	/// Card note.
+	measure 'Left Note' = "Not paid or ordered"
+		displayFolder: Notes
+		lineageTag: 6e6dd1e5-f235-4e15-8c18-8480b1e1e8ae
+
+	/// The finding under the Overview title.
+	measure 'Overview Headline' =
+			VAR _All = [Awarded]
+			VAR _Top = TOPN ( 1, ADDCOLUMNS ( VALUES ( Departments[Department] ), "@Value", [Awarded] ), [@Value], DESC, Departments[Department], ASC )
+			VAR _Name = MAXX ( _Top, Departments[Department] )
+			VAR _Value = MAXX ( _Top, [@Value] )
+			VAR _Many = COUNTROWS ( FILTER ( VALUES ( Departments[Department] ), [Active Contracts] > 0 ) ) > 1
+			VAR _ValueText =
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _Value ) >= 1E10, FORMAT ( _Value / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _Value ) >= 1E9, FORMAT ( _Value / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _Value ) >= 1E6, FORMAT ( _Value / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _Value ) >= 1E3, FORMAT ( _Value / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _Value, "$#,0" )
+			    )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _All ), "No contracts match these filters.",
+			        _Many, _Name & " holds the most, with " & _ValueText & ", or " & FORMAT ( DIVIDE ( _Value, _All ), "0%" ) & " of all awards.",
+			        _Name & " has " & FORMAT ( [Active Contracts], "#,0" ) & " active contracts worth " & _ValueText & "."
+			    )
+		displayFolder: Sentences
+		lineageTag: 56c1358d-c6ad-429b-9d7e-6cacf3d4314e
+
+	/// Paid for the 10 departments with the most awarded.
+	measure 'Paid, Top Departments' =
+			IF (
+			    RANKX ( ALLSELECTED ( Departments[Department] ), [Awarded] ) <= 10,
+			    [Paid]
+			)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Top Lists
+		lineageTag: 4de8556c-6db1-48af-861b-30956b61bbed
+
+	/// Open Orders for the 10 departments with the most awarded.
+	measure 'Open Orders, Top Departments' =
+			IF (
+			    RANKX ( ALLSELECTED ( Departments[Department] ), [Awarded] ) <= 10,
+			    [Open Orders]
+			)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Top Lists
+		lineageTag: 0db05bcf-2b65-42e6-99c2-5d88ddf4f4a0
+
+	/// Left for the 10 departments with the most awarded.
+	measure 'Left, Top Departments' =
+			IF (
+			    RANKX ( ALLSELECTED ( Departments[Department] ), [Awarded] ) <= 10,
+			    [Left]
+			)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Top Lists
+		lineageTag: 3a365121-3a44-428b-9185-ca74c40ae4a1
+
+	/// Awarded for the 10 departments with the most awarded.
+	measure 'Awarded, Top Departments' =
+			IF (
+			    RANKX ( ALLSELECTED ( Departments[Department] ), [Awarded] ) <= 10,
+			    [Awarded]
+			)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Top Lists
+		lineageTag: 7683311f-117a-4b83-96a0-436114543e7b
+
+	/// Days picked on the Ending Soon page.
+	measure 'Window Days' = SELECTEDVALUE ( 'Ending Window'[Days], 90 )
+		formatString: #,0
+		displayFolder: Ending Soon
+		lineageTag: 17c3edad-764a-414e-847b-79283291582e
+
+	/// Active contracts that end within the days picked.
+	measure 'Contracts Ending' =
+			VAR _Days = [Window Days]
+			RETURN
+			    CALCULATE ( [Active Contracts], KEEPFILTERS ( Contracts[Days to End] <= _Days ) )
+		formatString: #,0
+		displayFolder: Ending Soon
+		lineageTag: 15e01f10-24b6-4b7a-9c70-f11177e872f8
+
+	/// Awarded value of contracts that end within the days picked.
+	measure 'Awarded, Ending' =
+			VAR _Days = [Window Days]
+			RETURN
+			    CALCULATE ( [Awarded], KEEPFILTERS ( Contracts[Days to End] <= _Days ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Ending Soon
+		lineageTag: f1b6cc54-8c61-42d3-a152-e667540d9eb3
+
+	/// What is left on contracts that end within the days picked.
+	measure 'Left, Ending' =
+			VAR _Days = [Window Days]
+			RETURN
+			    CALCULATE ( [Left], KEEPFILTERS ( Contracts[Days to End] <= _Days ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Ending Soon
+		lineageTag: 552cd618-6f84-4a12-b8ff-e23fd38ff99e
+
+	/// Days left on contracts that end within the days picked.
+	measure 'Days Left, Ending' =
+			VAR _Days = [Window Days]
+			RETURN
+			    CALCULATE ( [Days Left], KEEPFILTERS ( Contracts[Days to End] <= _Days ) )
+		formatString: #,0
+		displayFolder: Ending Soon
+		lineageTag: 98d6201f-25a9-4cc0-bcde-ae09d3be1305
+
+	/// Money left on ending contracts. Leaves out contracts that are over their award.
+	measure 'Left to Use' =
+			VAR _Days = [Window Days]
+			RETURN
+			    CALCULATE ( [Left], KEEPFILTERS ( Contracts[Days to End] <= _Days ), KEEPFILTERS ( Contracts[Left Amount] > 0 ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Ending Soon
+		lineageTag: cdf9fba0-d602-48f1-846d-89be23ffe43c
+
+	/// Large contracts that end within the days picked.
+	measure '$10M and Over Ending' = CALCULATE ( [Contracts Ending], KEEPFILTERS ( Contracts[Awarded Amount] >= 10000000 ) )
+		formatString: #,0
+		displayFolder: Ending Soon
+		lineageTag: 6026f2c9-e6b4-40ac-b1b6-1edb5ebcce90
+
+	/// Contracts ending, for the card.
+	measure 'Contracts Ending Card' = FORMAT ( [Contracts Ending] + 0, "#,0" )
+		displayFolder: Cards
+		lineageTag: 0c57932f-954e-40fe-80ec-c21a4f91500d
+
+	/// Awarded value ending, for the card.
+	measure 'Awarded Ending Card' =
+			VAR _V = [Awarded, Ending] + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: e1087a9a-63bf-460c-9990-9fc7fd27c6fd
+
+	/// Left to use, for the card.
+	measure 'Left to Use Card' =
+			VAR _V = [Left to Use] + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: 98095c77-cc21-4080-986e-8a66cc711daa
+
+	/// Large contracts ending, for the card.
+	measure 'Large Ending Card' = FORMAT ( [$10M and Over Ending] + 0, "#,0" )
+		displayFolder: Cards
+		lineageTag: 54837ede-45eb-4a1a-9896-1dd986d377c3
+
+	/// Card note.
+	measure 'Ending Share Note' = FORMAT ( DIVIDE ( [Contracts Ending], [Active Contracts] ) + 0, "0%" ) & " of active contracts"
+		displayFolder: Notes
+		lineageTag: 67c036ca-0b43-455a-b1af-aaa0bd9b52d9
+
+	/// Card note.
+	measure 'Ending Award Note' = "Full value of contracts ending"
+		displayFolder: Notes
+		lineageTag: 50c68336-d920-4e0e-80de-87915635f3e8
+
+	/// Card note.
+	measure 'Large Note' = "Contracts to plan first"
+		displayFolder: Notes
+		lineageTag: f102b174-7bfb-46cd-bdad-d03ba845f49f
+
+	/// Subtitle for the ending by month chart.
+	measure 'Month Chart Note' =
+			VAR _End = [Data Date] + 365
+			RETURN
+			    "Teal is within " & [Window Days] & " days." & IF ( _End < EOMONTH ( _End, 0 ), " " & FORMAT ( _End, "mmmm yyyy" ) & " is partial." )
+		displayFolder: Notes
+		lineageTag: 3984bea0-53df-4e3d-98d7-ff61f8570ed1
+
+	/// Teal when the month starts inside the days picked.
+	measure 'Month Color' = IF ( MIN ( 'Calendar'[Date] ) <= [Data Date] + [Window Days], "#36798F", "#9FAEB9" )
+		displayFolder: Colors
+		lineageTag: 5c369577-ebb0-4116-aff9-84a7c3d66220
+
+	/// The finding under the Ending Soon title.
+	measure 'Ending Headline' =
+			VAR _Count = [Contracts Ending]
+			VAR _Top = TOPN ( 1, ADDCOLUMNS ( VALUES ( Departments[Department] ), "@Value", [Contracts Ending] ), [@Value], DESC )
+			VAR _Days = FORMAT ( [Window Days], "0" )
+			VAR _Many = COUNTROWS ( FILTER ( VALUES ( Departments[Department] ), [Contracts Ending] > 0 ) ) > 1
+			RETURN
+			    IF (
+			        ISBLANK ( _Count ),
+			        "No contracts end in the next " & _Days & " days.",
+			        FORMAT ( _Count, "#,0" ) & IF ( _Count = 1, " contract ends", " contracts end" ) & " in the next " & _Days & " days."
+			            & IF ( _Many, " " & CONCATENATEX ( _Top, Departments[Department], " and ", Departments[Department], ASC ) & IF ( COUNTROWS ( _Top ) = 1, " has the most, with ", " tie for the most, with " ) & FORMAT ( MAXX ( _Top, [@Value] ), "#,0" ) & IF ( COUNTROWS ( _Top ) = 1, ".", " each." ) )
+			    )
+		displayFolder: Sentences
+		lineageTag: fd27b7ba-938b-4404-a603-8b6a9e59bdf1
+
+	/// Contracts where paid can be compared with time.
+	measure 'Compared Contracts' = CALCULATE ( [Active Contracts], REMOVEFILTERS ( 'Spending Pace' ), 'Spending Pace'[Compared] = "Yes" )
+		formatString: #,0
+		displayFolder: Spending Pace
+		lineageTag: 071bcb9c-f8a2-41c1-858f-2807aba4d804
+
+	/// Paid share is more than 20 points ahead of time used.
+	measure 'Spending Fast' = CALCULATE ( [Active Contracts], REMOVEFILTERS ( 'Spending Pace' ), 'Spending Pace'[Spending Pace] = "Spending Fast" )
+		formatString: #,0
+		displayFolder: Spending Pace
+		lineageTag: f9cb48a5-0ef0-4475-99a7-908a176ce42d
+
+	/// At least 10% of the term has passed with no payment.
+	measure 'Nothing Paid Yet' = CALCULATE ( [Active Contracts], REMOVEFILTERS ( 'Spending Pace' ), 'Spending Pace'[Spending Pace] = "Nothing Paid Yet" )
+		formatString: #,0
+		displayFolder: Spending Pace
+		lineageTag: f005aa96-e272-4340-997a-4f9a1d3c6a91
+
+	/// Where the contract sits left to right. Only contracts of $5M and over.
+	measure 'Time Used Point' = IF ( [Awarded] >= 5000000, MIN ( [Time Used], 1 ) )
+		formatString: 0%
+		displayFolder: Spending Pace
+		lineageTag: 77d60678-d43b-480a-8374-f2dd7f5a3e70
+
+	/// Where the contract sits bottom to top. Capped at 120%.
+	measure 'Paid Point' = IF ( [Awarded] >= 5000000, MAX ( MIN ( [Paid %], 1.2 ), 0 ) )
+		formatString: 0%
+		displayFolder: Spending Pace
+		lineageTag: 59aa15d3-c4b7-4de6-aca5-a288c5bc5d1a
+
+	/// Color of the spending group.
+	measure 'Pace Color' = SELECTEDVALUE ( 'Spending Pace'[Color], "#9FAEB9" )
+		displayFolder: Colors
+		lineageTag: 42ec697f-3140-42d3-bfae-712d94529ccf
+
+	/// Title of the contract in view.
+	measure 'Contract Name' = SELECTEDVALUE ( Contracts[Contract] )
+		displayFolder: Selected Contract
+		lineageTag: 596e94b5-fef6-4564-8636-24aa9e4ae12a
+
+	/// Prime contractor of the contract in view.
+	measure 'Supplier Name' = CALCULATE ( SELECTEDVALUE ( Suppliers[Supplier] ), Contracts )
+		displayFolder: Selected Contract
+		lineageTag: 4c4302b0-1082-46da-a340-aad3dc1d94af
+
+	/// The finding under the Spending Pace title.
+	measure 'Pace Headline' =
+			VAR _Fast = [Spending Fast] + 0
+			VAR _None = [Nothing Paid Yet] + 0
+			RETURN
+			    IF (
+			        ISBLANK ( [Compared Contracts] ),
+			        "No contracts here can be compared.",
+			        FORMAT ( _Fast, "#,0" ) & IF ( _Fast = 1, " contract is", " contracts are" ) & " being paid much faster than time is passing. " & FORMAT ( _None, "#,0" ) & IF ( _None = 1, " has", " have" ) & " no payments yet."
+			    )
+		displayFolder: Sentences
+		lineageTag: 6d5372d8-4d72-459a-a246-e16f113a5f4d
+
+	/// How many contracts can't be compared, and why.
+	measure 'Not Compared Line' =
+			VAR _Out = CALCULATE ( [Active Contracts], REMOVEFILTERS ( 'Spending Pace' ) ) - [Compared Contracts]
+			RETURN
+			    FORMAT ( _Out + 0, "#,0" ) & " contracts are left out: terms over 15 years, starts before July 2017, under 10% of time used, or payments that don't match the second source."
+		displayFolder: Sentences
+		lineageTag: a4e6ffd5-d897-4c35-a910-c172bed58671
+
+	/// Prime contractors.
+	measure 'Supplier Count' = DISTINCTCOUNT ( Contracts[Supplier ID] )
+		formatString: #,0
+		displayFolder: Suppliers
+		lineageTag: 28269d0c-5275-46aa-b0d3-1a3ca5401512
+
+	/// Share of awarded value held by the 10 largest suppliers.
+	measure 'Largest 10 Share' =
+			VAR _Top = TOPN ( 10, ADDCOLUMNS ( VALUES ( Suppliers[Supplier] ), "@Value", [Awarded] ), [@Value], DESC )
+			RETURN
+			    DIVIDE ( SUMX ( _Top, [@Value] ), [Awarded] )
+		formatString: 0%
+		displayFolder: Suppliers
+		lineageTag: 56760857-157f-48eb-ad8b-94cfa5df197b
+
+	/// Share of awarded value with a nonprofit prime contractor.
+	measure 'Nonprofit Share' = DIVIDE ( CALCULATE ( [Awarded], KEEPFILTERS ( Contracts[Nonprofit] = "Yes" ) ), [Awarded] )
+		formatString: 0%
+		displayFolder: Suppliers
+		lineageTag: 259ada68-a798-441f-bc76-cea7cdff8a8a
+
+	/// Share of awarded value held by certified local businesses, including subcontractors.
+	measure 'Local Business Share' = DIVIDE ( SUM ( Contracts[Local Business Amount] ), [Awarded] )
+		formatString: 0%
+		displayFolder: Suppliers
+		lineageTag: 38f7bc38-cf06-4af0-87ce-56e0bf8c2066
+
+	/// Departments a supplier works with, when there is more than one.
+	measure 'Departments Used' =
+			VAR _Count = DISTINCTCOUNT ( Contracts[Department] )
+			RETURN
+			    IF ( _Count > 1, _Count )
+		formatString: #,0
+		displayFolder: Suppliers
+		lineageTag: 8dff230a-4e95-4678-a6e2-dc867701fbe6
+
+	/// Contracts held by suppliers that work with several departments.
+	measure 'Contracts, Shared Suppliers' = IF ( NOT ISBLANK ( [Departments Used] ), [Active Contracts] )
+		formatString: #,0
+		displayFolder: Suppliers
+		lineageTag: 136ad304-7766-47a8-82fd-398c1735def4
+
+	/// Awarded value held by suppliers that work with several departments.
+	measure 'Awarded, Shared Suppliers' = IF ( NOT ISBLANK ( [Departments Used] ), [Awarded] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Suppliers
+		lineageTag: ad6f8fd7-8c81-4f59-85f7-ba0fda93fdac
+
+	/// Awarded value of the 12 largest suppliers.
+	measure 'Awarded, Top Suppliers' =
+			IF (
+			    RANKX ( ALLSELECTED ( Suppliers[Supplier] ), [Awarded] ) <= 12,
+			    [Awarded]
+			)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Top Lists
+		lineageTag: ff8fb932-fd3d-4bd9-9506-8393fc99638b
+
+	/// Suppliers, for the card.
+	measure 'Supplier Card' = FORMAT ( [Supplier Count] + 0, "#,0" )
+		displayFolder: Cards
+		lineageTag: 92534f23-dcd4-4cd0-affa-c7efd4c6a0f7
+
+	/// Largest 10 Share, for the card.
+	measure 'Largest 10 Share Card' = FORMAT ( [Largest 10 Share] + 0, "0%" )
+		displayFolder: Cards
+		lineageTag: 67afd6e7-5ca5-4d6a-bf56-3d04ac412911
+
+	/// Nonprofit Share, for the card.
+	measure 'Nonprofit Share Card' = FORMAT ( [Nonprofit Share] + 0, "0%" )
+		displayFolder: Cards
+		lineageTag: 310b3214-e4e6-4e6a-8b53-ecd524600a32
+
+	/// Local Business Share, for the card.
+	measure 'Local Business Share Card' = FORMAT ( [Local Business Share] + 0, "0%" )
+		displayFolder: Cards
+		lineageTag: 3b183675-d3c4-49cc-a5b2-4c549ab56872
+
+	/// Card note.
+	measure 'Prime Note' = "Prime contractors"
+		displayFolder: Notes
+		lineageTag: 7e6ea0cd-16b2-49d5-ab90-f531618c9601
+
+	/// Card note.
+	measure 'Share Note' = "Share of awarded value"
+		displayFolder: Notes
+		lineageTag: 6f23c514-87cc-43c5-982a-5531db52dfc4
+
+	/// Card note.
+	measure 'Local Note' = "Certified, with subcontractors"
+		displayFolder: Notes
+		lineageTag: c9151656-ca6e-4243-b966-2e962588c13c
+
+	/// The finding under the Suppliers title.
+	measure 'Supplier Headline' =
+			VAR _Wide = TOPN ( 1, FILTER ( ADDCOLUMNS ( VALUES ( Suppliers[Supplier] ), "@Departments", [Departments Used], "@Contracts", [Active Contracts] ), [@Departments] > 1 ), [@Departments], DESC, [@Contracts], DESC, Suppliers[Supplier], ASC )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( [Awarded] ), "No contracts match these filters.",
+			        NOT ISEMPTY ( _Wide ), MAXX ( _Wide, Suppliers[Supplier] ) & " holds " & FORMAT ( MAXX ( _Wide, [@Contracts] ), "#,0" ) & " separate contracts across " & MAXX ( _Wide, [@Departments] ) & " departments.",
+			        "The 10 largest suppliers hold " & FORMAT ( [Largest 10 Share], "0%" ) & " of awarded value."
+			    )
+		displayFolder: Sentences
+		lineageTag: 0dcb58e0-64ad-4b6e-85c2-9d8c27c414d8
+
+	/// Amber for the week with the most contracts ending.
+	measure 'Week Color' = IF ( [Active Contracts] = MAXX ( ALLSELECTED ( 'Calendar'[Week Starting] ), [Active Contracts] ), "#E0B15C", "#4F9BB3" )
+		displayFolder: Colors
+		lineageTag: bf348d84-7580-400b-a19b-02ad992d5af3
+
+	/// The headline on the Welcome page.
+	measure 'Welcome Headline' =
+			VAR _Value = [Awarded]
+			VAR _Months = CALCULATETABLE ( ADDCOLUMNS ( VALUES ( 'Calendar'[Month Name] ), "@Contracts", [Active Contracts] ), 'Calendar'[In Next 365 Days] = "Yes" )
+			VAR _Top = TOPN ( 1, _Months, [@Contracts], DESC, 'Calendar'[Month Name], ASC )
+			VAR _ValueText =
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _Value ) >= 1E10, FORMAT ( _Value / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _Value ) >= 1E9, FORMAT ( _Value / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _Value ) >= 1E6, FORMAT ( _Value / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _Value ) >= 1E3, FORMAT ( _Value / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _Value, "$#,0" )
+			    )
+			RETURN
+			    FORMAT ( [Active Contracts], "#,0" ) & " active contracts are worth " & _ValueText & ". " & FORMAT ( MAXX ( _Top, [@Contracts] ), "#,0" ) & " of them end in " & MAXX ( _Top, 'Calendar'[Month Name] ) & "."
+		displayFolder: Sentences
+		lineageTag: e0afd0b3-7c6f-4715-bb2c-724206ac3785
+
+	/// Every contract in the city's file.
+	measure 'Published Contracts' = FORMAT ( MAX ( 'Run Info'[Contracts Published] ), "#,0" )
+		displayFolder: Data Checks
+		lineageTag: 23197ecf-ab8e-4126-a0c5-7bb63fb67f12
+
+	/// Card note.
+	measure 'Published Note' = "From " & FORMAT ( MAX ( 'Run Info'[Supplier Rows] ), "#,0" ) & " supplier rows"
+		displayFolder: Data Checks
+		lineageTag: f2f93dcc-7444-48ac-9973-4a9d131f4c3b
+
+	/// Active contracts, before any are set aside.
+	measure 'Active in File' = FORMAT ( MAX ( 'Run Info'[Contracts Active] ), "#,0" )
+		displayFolder: Data Checks
+		lineageTag: 83e5567e-5b89-40e1-ad33-a28c97d409a4
+
+	/// Card note.
+	measure 'Active in File Note' = FORMAT ( MAX ( 'Run Info'[Contracts Ended] ), "#,0" ) & " ended, and " & FORMAT ( MAX ( 'Run Info'[Contracts Without Dates] ), "#,0" ) & " have no end date"
+		displayFolder: Data Checks
+		lineageTag: 404c857f-b32a-4b1e-a91d-81ba173c7f0e
+
+	/// Active contracts used in this report.
+	measure 'Used in Report' = FORMAT ( MAX ( 'Run Info'[Contracts Used] ), "#,0" )
+		displayFolder: Data Checks
+		lineageTag: e92eb706-202d-4b3d-87f5-0093dbf73bbf
+
+	/// Card note.
+	measure 'Used Note' = FORMAT ( MAX ( 'Run Info'[Contracts Set Aside] ), "#,0" ) & " set aside as likely errors"
+		displayFolder: Data Checks
+		lineageTag: 3e0b6c21-1f0b-4dfe-ad74-67da34a3cd84
+
+	/// Share of active contracts where both city files show the same paid amount.
+	measure 'Match Rate' = DIVIDE ( MAX ( 'Run Info'[Contracts Matched] ), MAX ( 'Run Info'[Contracts Active] ) )
+		formatString: 0%
+		displayFolder: Data Checks
+		lineageTag: 0a664590-dfe2-4685-b675-aa3591021820
+
+	/// Match rate, for the card.
+	measure 'Match Rate Card' = FORMAT ( [Match Rate], "0%" )
+		displayFolder: Data Checks
+		lineageTag: 83a9ee96-4544-4f37-905e-32395b92aa46
+
+	/// Card note.
+	measure 'Match Note' = "Paid amounts checked in both city files"
+		displayFolder: Data Checks
+		lineageTag: f2bda899-0559-4417-a82c-1accfa84cdc6
+
+	/// The finding under the Data Checks title.
+	measure 'Checks Headline' = "Paid amounts match the city's separate payments file on " & FORMAT ( [Match Rate], "0%" ) & " of active contracts."
+		displayFolder: Sentences
+		lineageTag: 9f1a3b78-642c-4996-b7e0-a751ab6a57ec
+
+	/// Paid on active contracts, from the main source.
+	measure 'Paid in Contracts File Card' =
+			VAR _V = MAX ( 'Run Info'[Paid Contracts File] ) + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: ff1d9291-8903-4e41-80a9-af731cc24183
+
+	/// Paid on the same contracts, from the second source.
+	measure 'Paid in Payments File Card' =
+			VAR _V = MAX ( 'Run Info'[Paid Payments File] ) + 0
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ABS ( _V ) >= 1E10, FORMAT ( _V / 1E9, "$#,0.0" ) & "B",
+			        ABS ( _V ) >= 1E9, FORMAT ( _V / 1E9, "$#,0.00" ) & "B",
+			        ABS ( _V ) >= 1E6, FORMAT ( _V / 1E6, "$#,0.0" ) & "M",
+			        ABS ( _V ) >= 1E3, FORMAT ( _V / 1E3, "$#,0" ) & "K",
+			        FORMAT ( _V, "$#,0" )
+			    )
+		displayFolder: Cards
+		lineageTag: 77780748-c699-489f-95c6-8aa26f63792d
+
+	/// Contracts that match, for the card.
+	measure 'Matched Card' = FORMAT ( MAX ( 'Run Info'[Contracts Matched] ), "#,0" ) & " of " & FORMAT ( MAX ( 'Run Info'[Contracts Active] ), "#,0" )
+		displayFolder: Cards
+		lineageTag: 715af633-4cad-4438-8d6d-0729a4d19b42
+
+	/// Contracts set aside, for the card.
+	measure 'Set Aside Card' = FORMAT ( MAX ( 'Run Info'[Contracts Set Aside] ), "#,0" )
+		displayFolder: Cards
+		lineageTag: af8e6d36-eded-4390-adf1-041de5749583
+
+	/// Card note.
+	measure 'Active Note' = "Active contracts"
+		displayFolder: Notes
+		lineageTag: 98c9019c-0020-4def-be4b-075b583455c9
+
+	/// Card note.
+	measure 'Same Note' = "Same contracts"
+		displayFolder: Notes
+		lineageTag: cba44e22-b2ea-4af1-a01f-16c14095d984
+
+	/// Card note.
+	measure 'Within Note' = "Within 1%"
+		displayFolder: Notes
+		lineageTag: 92085ebc-a73b-4ed0-8aeb-7ec3ab67f779
+
+	/// Card note.
+	measure 'Aside Note' = "Amounts that can't be right"
+		displayFolder: Notes
+		lineageTag: aca15809-e663-44cd-8ced-c505b3c58d6c
+
+	/// Awarded as published, for contracts set aside.
+	measure 'Awarded, Set Aside' = SUM ( 'Set Aside'[Awarded Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Data Checks
+		lineageTag: bcf7b4f1-19a9-4424-bb5a-f650157f4b6e
+
+	/// Paid as published, for contracts set aside.
+	measure 'Paid, Set Aside' = SUM ( 'Set Aside'[Paid Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Data Checks
+		lineageTag: 2f9b3721-995a-40fe-8c87-8eba90cafc30
+
+	/// Open Orders as published, for contracts set aside.
+	measure 'Open Orders, Set Aside' = SUM ( 'Set Aside'[Open Orders Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Data Checks
+		lineageTag: e4c5debd-4693-4ebc-a982-6e447b56ddd4
+
+	/// Payments File Orders as published, for contracts set aside.
+	measure 'Payments File Orders, Set Aside' = SUM ( 'Set Aside'[Payments File Orders Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Data Checks
+		lineageTag: 0b99b076-2afd-468b-932f-e8cf99a971e2
+
+	/// Supplier and department of the contract in view.
+	measure 'Contract Line' = [Supplier Name] & ", " & SELECTEDVALUE ( Contracts[Department] )
+		displayFolder: Selected Contract
+		lineageTag: 92bb9238-1fb1-4a41-bcde-7db4b405c4b4
+
+	/// Contract number.
+	measure 'Number Picked' = SELECTEDVALUE ( Contracts[Contract Number] )
+		displayFolder: Selected Contract
+		lineageTag: 5bcd7186-f873-42e6-a0ea-8572138cdacc
+
+	/// Contract type.
+	measure 'Type Picked' = SELECTEDVALUE ( Contracts[Contract Type] )
+		displayFolder: Selected Contract
+		lineageTag: 140a6e0d-d968-4229-9232-6167feb5cbd9
+
+	/// Start and end dates.
+	measure 'Term Picked' = FORMAT ( SELECTEDVALUE ( Contracts[Start Date] ), "mmm d, yyyy" ) & " to " & FORMAT ( SELECTEDVALUE ( Contracts[End Date] ), "mmm d, yyyy" )
+		displayFolder: Selected Contract
+		lineageTag: b29fb2be-c9f9-4601-90a4-88c32abbdbe9
+
+	/// Share of the term that has passed.
+	measure 'Time Used Picked' = FORMAT ( [Time Used], "0%" )
+		displayFolder: Selected Contract
+		lineageTag: c130d838-1760-4da1-9254-cba20dd227d3
+
+	/// Spending group.
+	measure 'Pace Picked' = SELECTEDVALUE ( Contracts[Spending Pace] )
+		displayFolder: Selected Contract
+		lineageTag: a5612c24-1c6f-4df4-b323-3c00e427daef
+
+	/// Whether the prime contractor is a nonprofit.
+	measure 'Nonprofit Picked' = SELECTEDVALUE ( Contracts[Nonprofit] )
+		displayFolder: Selected Contract
+		lineageTag: 83fed274-2852-4c0e-a650-0cf0db8a287b
+
+	/// Paid in the city's payments file.
+	measure 'Second Source Picked' =
+			VAR _Paid = SUM ( Contracts[Payments File Amount] )
+			RETURN
+			    IF ( ISBLANK ( _Paid ), "Not listed", FORMAT ( _Paid, "$#,0" ) & IF ( SELECTEDVALUE ( Contracts[Payments Match] ) = "Yes", ", matches", ", doesn't match" ) )
+		displayFolder: Selected Contract
+		lineageTag: 1a81adea-6f9d-443d-90f3-71a64cac7f69
+
+	/// Days left, for the card.
+	measure 'Days Left Card' = FORMAT ( [Days Left], "#,0" )
+		displayFolder: Cards
+		lineageTag: f389b4cc-ac16-4cf2-9915-09fe5550965a
+
+	/// Card note.
+	measure 'End Note' = "Ends " & FORMAT ( SELECTEDVALUE ( Contracts[End Date] ), "mmm d, yyyy" )
+		displayFolder: Notes
+		lineageTag: 8728cf10-48d0-48c8-9ff4-42a16f1ba909
+
+	/// Card note.
+	measure 'Contract Award Note' = "Full contract value"
+		displayFolder: Notes
+		lineageTag: 736681dd-e6a4-414a-92ea-47107ab964a4
+
+	/// Awarded to one supplier on the contract.
+	measure 'Supplier Awarded' = SUM ( 'Contract Suppliers'[Awarded Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Selected Contract
+		lineageTag: 020853ac-e842-4172-ae98-ecef8ad598a0
+
+	/// Paid to one supplier on the contract.
+	measure 'Supplier Paid' = SUM ( 'Contract Suppliers'[Paid Amount] )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Selected Contract
+		lineageTag: 9f8d7f2a-6a46-4c1d-9871-01c8dfb7ce29
+
+	/// Department.
+	measure 'Department Picked' = SELECTEDVALUE ( Contracts[Department] )
+		displayFolder: Selected Contract
+		lineageTag: e2163501-d3bf-477e-9e4c-1808da46d014
+
+	/// The contract picked, or the largest one that fits the filters.
+	measure 'Number in View' =
+			IF (
+			    HASONEVALUE ( Contracts[Contract Number] ),
+			    SELECTEDVALUE ( Contracts[Contract Number] ),
+			    MAXX ( TOPN ( 1, Contracts, Contracts[Awarded Amount], DESC, Contracts[Contract Number], ASC ), Contracts[Contract Number] )
+			)
+		displayFolder: Contract in View
+		lineageTag: 2da1e11d-4253-499a-8d1c-2a23f8e9ee64
+
+	/// Contract Name for the contract in view.
+	measure 'Contract Name, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Contract Name], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 44dafd69-13f4-4a81-bb96-db07ae9d3fb4
+
+	/// Supplier Name for the contract in view.
+	measure 'Supplier Name, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Supplier Name], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 16ccb7ea-0ee7-45df-8739-72ad283131a6
+
+	/// Awarded Card for the contract in view.
+	measure 'Awarded Card, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Awarded Card], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 8b6f3f3c-c48c-41ba-a01d-0ad950bcfc28
+
+	/// Paid Card for the contract in view.
+	measure 'Paid Card, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Paid Card], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: dd19c33c-a244-49d9-bacd-5533ffbdd24c
+
+	/// Open Orders Card for the contract in view.
+	measure 'Open Orders Card, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Open Orders Card], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: beea6eff-5f54-4fce-8f45-47871bd93a3d
+
+	/// Left Card for the contract in view.
+	measure 'Left Card, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Left Card], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: f6601f0a-ef5e-44c8-b9a7-e47d8f0ba405
+
+	/// Days Left Card for the contract in view.
+	measure 'Days Left Card, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Days Left Card], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: c4d4113f-a3c3-4467-ada5-b3dc0ed5e681
+
+	/// Left Note for the contract in view.
+	measure 'Left Note, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Left Note], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 69b3828f-9706-48cf-ac97-7d9f1c0e9410
+
+	/// End Note for the contract in view.
+	measure 'End Note, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [End Note], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: eebb7a3f-1d55-4af8-b1a3-736cdbe3e9a6
+
+	/// Number for the contract in view.
+	measure 'Number, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Number Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 28f338d2-f1ec-4c16-8c32-5a3b94a2583d
+
+	/// Type for the contract in view.
+	measure 'Type, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Type Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: a0d6d94b-1540-474c-b027-202a8df26418
+
+	/// Term for the contract in view.
+	measure 'Term, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Term Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: afd29088-4e4b-48de-9fa9-07c82107bbb5
+
+	/// Time Used for the contract in view.
+	measure 'Time Used, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Time Used Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 715244a2-60c8-4036-bc0d-3f45d1306f49
+
+	/// Pace for the contract in view.
+	measure 'Pace, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Pace Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 3d17d0b8-39e0-454b-8cdf-4e40575c7746
+
+	/// Nonprofit for the contract in view.
+	measure 'Nonprofit, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Nonprofit Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 5a863b25-7976-4f82-96d7-780a077997e9
+
+	/// Second Source for the contract in view.
+	measure 'Second Source, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Second Source Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: a2197c57-49c4-4061-9724-133d826bd9bf
+
+	/// Department for the contract in view.
+	measure 'Department, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Department Picked], Contracts[Contract Number] = _Number )
+		displayFolder: Contract in View
+		lineageTag: 5f0f62e3-c6dd-49d4-8283-d0341f6bf738
+
+	/// Supplier Awarded for the contract in view.
+	measure 'Supplier Awarded, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Supplier Awarded], Contracts[Contract Number] = _Number )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Contract in View
+		lineageTag: a408efc8-89af-4c2f-b905-035ca48da331
+
+	/// Supplier Paid for the contract in view.
+	measure 'Supplier Paid, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    CALCULATE ( [Supplier Paid], Contracts[Contract Number] = _Number )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Contract in View
+		lineageTag: 45df7ec2-7f05-47c7-9596-3b5eb2b661da
+
+	/// Tells the reader which contract is showing.
+	measure 'View Status' =
+			IF (
+			    HASONEVALUE ( Contracts[Contract Number] ),
+			    "Showing the contract you picked.",
+			    "Showing the largest contract that fits. Pick any contract below."
+			)
+		displayFolder: Contract in View
+		lineageTag: 369d3a40-cf68-4a86-83da-b8d599392a02
+
+	/// Web address of the city's record for the contract in view.
+	measure 'City Link, in View' =
+			VAR _Number = [Number in View]
+			RETURN
+			    IF ( NOT ISBLANK ( _Number ), "https://data.sf.gov/d/cqi5-hm2d/explore/query/SELECT%20%2A%20WHERE%20%60contract_no%60%20%3D%20%22" & _Number & "%22/page/filter" )
+		displayFolder: Contract in View
+		lineageTag: d038cc23-84e2-4214-911d-0dd09b249b03
+
+	/// Web address of the city's record for one contract.
+	measure 'City Link' =
+			VAR _Number = SELECTEDVALUE ( Contracts[Contract Number] )
+			RETURN
+			    IF ( NOT ISBLANK ( [Awarded] ) && NOT ISBLANK ( _Number ), "https://data.sf.gov/d/cqi5-hm2d/explore/query/SELECT%20%2A%20WHERE%20%60contract_no%60%20%3D%20%22" & _Number & "%22/page/filter" )
+		displayFolder: City Links
+		lineageTag: 49887c4e-47cd-472d-9617-6bc239998ce5
+
+	/// Web address of the city's record for one contract.
+	measure 'City Link, Ending' =
+			VAR _Number = SELECTEDVALUE ( Contracts[Contract Number] )
+			RETURN
+			    IF ( NOT ISBLANK ( [Awarded, Ending] ) && NOT ISBLANK ( _Number ), "https://data.sf.gov/d/cqi5-hm2d/explore/query/SELECT%20%2A%20WHERE%20%60contract_no%60%20%3D%20%22" & _Number & "%22/page/filter" )
+		displayFolder: City Links
+		lineageTag: c4021d0c-c4a9-4ce8-8753-c4089bb51b24
+
+	/// Web address of the city's record for one contract.
+	measure 'City Link, Set Aside' =
+			VAR _Number = SELECTEDVALUE ( 'Set Aside'[Contract Number] )
+			RETURN
+			    IF ( NOT ISBLANK ( [Open Orders, Set Aside] ) && NOT ISBLANK ( _Number ), "https://data.sf.gov/d/cqi5-hm2d/explore/query/SELECT%20%2A%20WHERE%20%60contract_no%60%20%3D%20%22" & _Number & "%22/page/filter" )
+		displayFolder: City Links
+		lineageTag: eae26538-dd98-4792-a8eb-f30f5dbbcb30
+
+	column Blank
+		dataType: string
+		isHidden
+		lineageTag: e755583a-70de-4e00-ac12-01b30c2246b1
+		summarizeBy: none
+		sourceColumn: Blank
+
+	partition 'Key Measures' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Blank = text], {{null}})
+				in
+				    Source
+

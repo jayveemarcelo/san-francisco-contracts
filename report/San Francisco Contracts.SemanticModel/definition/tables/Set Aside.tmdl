@@ -1,0 +1,68 @@
+/// Active contracts left out of every total because their published amounts can't be right.
+table 'Set Aside'
+	lineageTag: 01174c96-a30e-4837-8809-6e5401a1213a
+
+	column 'Contract Number'
+		dataType: string
+		lineageTag: cf068ea2-8e59-4fb5-b3de-3e1e01f1de24
+		summarizeBy: none
+		sourceColumn: Contract Number
+
+	column Contract
+		dataType: string
+		lineageTag: 42d00edb-99c1-488c-89a4-83692ecf9090
+		summarizeBy: none
+		sourceColumn: Contract
+
+	column Supplier
+		dataType: string
+		lineageTag: 05d8ae81-d57b-466b-ba4f-809ebd2634b3
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column 'Awarded Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: d6476055-39f6-4099-9300-66f05971bbe6
+		summarizeBy: none
+		sourceColumn: Awarded Amount
+
+	column 'Paid Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: e66e6426-1c4b-46bf-833e-ca0ef2e11c02
+		summarizeBy: none
+		sourceColumn: Paid Amount
+
+	column 'Open Orders Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 00e361ab-c3a3-4027-b14c-cad3bc38019b
+		summarizeBy: none
+		sourceColumn: Open Orders Amount
+
+	column 'Payments File Orders Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 2c08a9c7-c3a3-4b38-b468-5bff67371352
+		summarizeBy: none
+		sourceColumn: Payments File Orders Amount
+
+	partition 'Set Aside' = m
+		mode: import
+		source =
+				let
+				    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = "jayveemarcelo/san-francisco-contracts/main/data/set_aside.csv"]),
+				    Rows = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars = true]),
+				    Picked = Table.SelectColumns(Headers, {"contract_number", "contract_title", "supplier", "awarded", "paid", "open_orders", "payments_file_open_orders"}),
+				    Named = Table.RenameColumns(Picked, {{"contract_number", "Contract Number"}, {"contract_title", "Contract"}, {"supplier", "Supplier"}, {"awarded", "Awarded Amount"}, {"paid", "Paid Amount"}, {"open_orders", "Open Orders Amount"}, {"payments_file_open_orders", "Payments File Orders Amount"}}),
+				    Blanks = Table.ReplaceValue(Named, "", null, Replacer.ReplaceValue, {"Contract Number", "Contract", "Supplier", "Awarded Amount", "Paid Amount", "Open Orders Amount", "Payments File Orders Amount"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Contract Number", type text}, {"Contract", type text}, {"Supplier", type text}, {"Awarded Amount", type number}, {"Paid Amount", type number}, {"Open Orders Amount", type number}, {"Payments File Orders Amount", type number}}, "en-US")
+				in
+				    Typed
+

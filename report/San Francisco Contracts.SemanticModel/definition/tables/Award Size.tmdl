@@ -1,0 +1,32 @@
+/// Groups of awarded value.
+table 'Award Size'
+	lineageTag: 4d8c4768-145d-4617-bbe6-8e2bfa9a69c9
+
+	column 'Award Size'
+		dataType: string
+		isKey
+		lineageTag: 58500ee9-30c4-4284-9657-6e6b93f80481
+		summarizeBy: none
+		sourceColumn: Award Size
+		sortByColumn: 'Sort Order'
+
+	column 'Sort Order'
+		dataType: int64
+		isHidden
+		lineageTag: e7449475-5daa-473f-95a1-662c56a10457
+		summarizeBy: none
+		sourceColumn: Sort Order
+
+	partition 'Award Size' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Award Size" = text, #"Sort Order" = Int64.Type], {
+				        {"Under $100K", 1},
+				        {"$100K to $1M", 2},
+				        {"$1M to $10M", 3},
+				        {"$10M and Over", 4}
+				    })
+				in
+				    Source
+

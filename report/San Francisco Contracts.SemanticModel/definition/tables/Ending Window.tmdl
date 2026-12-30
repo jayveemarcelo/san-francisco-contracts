@@ -1,0 +1,32 @@
+/// Choices for how far ahead to look on the Ending Soon page.
+table 'Ending Window'
+	lineageTag: c20a4320-dba3-4ba3-b29e-11931873fe31
+
+	column Window
+		dataType: string
+		isKey
+		lineageTag: dcac8bc1-a264-4418-9282-31d1b69159f7
+		summarizeBy: none
+		sourceColumn: Window
+		sortByColumn: Days
+
+	column Days
+		dataType: int64
+		isHidden
+		lineageTag: a6507373-c041-4c3e-9099-4bfea839b450
+		summarizeBy: none
+		sourceColumn: Days
+
+	partition 'Ending Window' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"Window" = text, #"Days" = Int64.Type], {
+				        {"30 Days", 30},
+				        {"90 Days", 90},
+				        {"180 Days", 180},
+				        {"365 Days", 365}
+				    })
+				in
+				    Source
+

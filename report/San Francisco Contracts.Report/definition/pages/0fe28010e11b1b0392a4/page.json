@@ -1,0 +1,122 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "0fe28010e11b1b0392a4",
+  "displayName": "Spending Pace",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "e4e4e305973e97070113",
+      "target": "ab2e0170affdb5f0865d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e4e4e305973e97070113",
+      "target": "6216f265c85843b9ce2d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ab2e0170affdb5f0865d",
+      "target": "f935184c39aab42cacba",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6216f265c85843b9ce2d",
+      "target": "f935184c39aab42cacba",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e4e4e305973e97070113",
+      "target": "7662e588c1cbbb8e198e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e4e4e305973e97070113",
+      "target": "87e6fba50929e361ce7e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e4e4e305973e97070113",
+      "target": "17e24f328f03c73d9bb3",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'page.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "sfc-page-1230.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F5F6F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F5F6F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

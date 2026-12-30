@@ -1,0 +1,20 @@
+/// The city's 15 contract types, grouped into 5.
+table 'Contract Types'
+	lineageTag: 2801c971-5841-4536-bb69-a59981fc0353
+
+	column 'Contract Type'
+		dataType: string
+		isKey
+		lineageTag: 53d324d9-88dd-4068-8bf9-1a092a30ec15
+		summarizeBy: none
+		sourceColumn: Contract Type
+
+	partition 'Contract Types' = m
+		mode: import
+		source =
+				let
+				    Source = Contracts,
+				    Names = Table.Distinct(Table.SelectColumns(Source, {"Contract Type"}))
+				in
+				    Names
+

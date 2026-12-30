@@ -1,0 +1,59 @@
+/// One row per supplier in one role on one contract. Feeds the Contract Details page.
+table 'Contract Suppliers'
+	lineageTag: dc84d3c9-8c6c-4b04-8d0a-35a3e5468573
+
+	column 'Contract Number'
+		dataType: string
+		isHidden
+		lineageTag: 8a68faf3-87be-47d8-9b86-d19ea3f02672
+		summarizeBy: none
+		sourceColumn: Contract Number
+
+	column Supplier
+		dataType: string
+		lineageTag: 413ebcd4-02b3-43b4-8377-33734ae1c1c7
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	column Role
+		dataType: string
+		lineageTag: e119a44e-707d-4f93-8475-407c956cccc2
+		summarizeBy: none
+		sourceColumn: Role
+
+	column 'Local Business'
+		dataType: string
+		lineageTag: 5283ec45-0f1f-4649-9274-5f8da1d05d62
+		summarizeBy: none
+		sourceColumn: Local Business
+
+	column 'Awarded Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 23f38e4a-89e4-4611-9884-00f9e0802f2d
+		summarizeBy: none
+		sourceColumn: Awarded Amount
+
+	column 'Paid Amount'
+		dataType: double
+		isHidden
+		formatString: \$#,0
+		lineageTag: 69092a0d-b08d-4880-b4b4-382bcebc269d
+		summarizeBy: none
+		sourceColumn: Paid Amount
+
+	partition 'Contract Suppliers' = m
+		mode: import
+		source =
+				let
+				    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = "jayveemarcelo/san-francisco-contracts/main/data/contract_suppliers.csv"]),
+				    Rows = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars = true]),
+				    Picked = Table.SelectColumns(Headers, {"contract_number", "supplier", "supplier_role", "local_business", "awarded", "paid"}),
+				    Named = Table.RenameColumns(Picked, {{"contract_number", "Contract Number"}, {"supplier", "Supplier"}, {"supplier_role", "Role"}, {"local_business", "Local Business"}, {"awarded", "Awarded Amount"}, {"paid", "Paid Amount"}}),
+				    Blanks = Table.ReplaceValue(Named, "", null, Replacer.ReplaceValue, {"Contract Number", "Supplier", "Role", "Local Business", "Awarded Amount", "Paid Amount"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Contract Number", type text}, {"Supplier", type text}, {"Role", type text}, {"Local Business", type text}, {"Awarded Amount", type number}, {"Paid Amount", type number}}, "en-US")
+				in
+				    Typed
+

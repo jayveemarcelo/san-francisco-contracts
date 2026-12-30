@@ -1,0 +1,32 @@
+/// Prime contractors, with spellings of the same name combined.
+table Suppliers
+	lineageTag: 1d2b04be-3089-4fcc-8196-bbe3449ea8fe
+
+	column 'Supplier ID'
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 47e6585f-78ba-4827-b1f7-96adb488f6c3
+		summarizeBy: none
+		sourceColumn: Supplier ID
+
+	column Supplier
+		dataType: string
+		lineageTag: 2096af51-0325-4d10-89fb-b070472a4400
+		summarizeBy: none
+		sourceColumn: Supplier
+
+	partition Suppliers = m
+		mode: import
+		source =
+				let
+				    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = "jayveemarcelo/san-francisco-contracts/main/data/suppliers.csv"]),
+				    Rows = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars = true]),
+				    Picked = Table.SelectColumns(Headers, {"supplier_id", "supplier"}),
+				    Named = Table.RenameColumns(Picked, {{"supplier_id", "Supplier ID"}, {"supplier", "Supplier"}}),
+				    Blanks = Table.ReplaceValue(Named, "", null, Replacer.ReplaceValue, {"Supplier ID", "Supplier"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Supplier ID", Int64.Type}, {"Supplier", type text}}, "en-US")
+				in
+				    Typed
+
