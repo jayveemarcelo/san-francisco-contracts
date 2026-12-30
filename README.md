@@ -10,7 +10,7 @@ This project downloads the city's public contract data every week, cleans it, te
 
 | Step | Tool | What Happens |
 |---|---|---|
-| 1. Download | Python | `extract.py` reads two datasets from the city's API, a page at a time, and tries again if the service is busy |
+| 1. Download | Python | `extract.py` reads two datasets from the city's API and tries again if the service is busy |
 | 2. Clean and Join | dbt and SQL | The `models/` folder turns the raw rows into one row per contract, using DuckDB |
 | 3. Test | dbt | Tests stop the run if rows are missing, money is lost, or the two city files disagree too much |
 | 4. Save | Python | `export.py` writes the finished tables to `data/`, plus a dated copy to `history/` |
@@ -57,7 +57,7 @@ dbt build --profiles-dir .
 python export.py
 ```
 
-It needs Python 3.13, no account, and no API key. The download takes one to three minutes.
+It needs Python 3.13, no account, and no API key. The download takes about a minute.
 
 ## Limitations
 
