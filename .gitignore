@@ -1,0 +1,11 @@
+raw/
+target/
+logs/
+dbt_packages/
+*.duckdb
+*.duckdb.wal
+.user.yml
+.venv/
+__pycache__/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

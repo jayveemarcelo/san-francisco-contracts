@@ -1,0 +1,7 @@
+sf_contracts:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: contracts.duckdb
+      threads: 4

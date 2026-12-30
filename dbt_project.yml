@@ -1,0 +1,20 @@
+name: sf_contracts
+version: "1.0"
+profile: sf_contracts
+
+models:
+  sf_contracts:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  sf_contracts:
+    +column_types:
+      department_code: varchar
+
+vars:
+  set_aside_ratio: 1.10     # open orders above 110% of the award can't be right
+  match_tolerance: 0.01     # paid amounts within 1% count as a match
+  pace_gap: 0.20            # 20 points ahead of or behind time

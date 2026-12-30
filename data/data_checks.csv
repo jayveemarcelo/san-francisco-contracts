@@ -1,0 +1,8 @@
+sort_order,finding,amount,what_the_report_does
+1,Payments split across the team,$608.7M,Adds every supplier on a contract. Counting only the prime contractor would miss this much paid.
+2,Paid doesn't match the second source,445,Keeps the contract and leaves it out of Spending Pace.
+3,No end date,338,Leaves the contract out of active contracts.
+4,Paid and ordered over the award,107,Keeps it and shows what is left in red.
+5,Ends in 2067 or later,313,Keeps it. Most are long housing grants.
+6,Started before July 2017,147,Leaves it out of Spending Pace. The city loaded only the unused balance.
+7,"Same supplier, different spelling",243 to 121,"Combines names that differ only by case, punctuation, or a missing ending such as Inc."

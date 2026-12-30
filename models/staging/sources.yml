@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Files that extract.py downloads from data.sf.gov.
+    meta:
+      external_location: "read_csv('raw/{name}.csv', header = true, all_varchar = true)"
+    tables:
+      - name: contracts
+        description: Supplier Contracts (cqi5-hm2d). One row for each supplier on each contract.
+      - name: payments
+        description: Vendor Payments, Purchase Order Summary (p5r5-fd7g), added up by contract.

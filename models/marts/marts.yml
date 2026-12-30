@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: all_contracts
+    description: One row for each published contract, with every business rule applied.
+    columns:
+      - name: contract_number
+        data_tests: [unique, not_null]
+      - name: contract_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Active, Ended, Starts Later, No End Date, No Dates]
+
+  - name: contracts
+    description: Active contracts with amounts that make sense. The main table in the Power BI model.
+    columns:
+      - name: contract_number
+        data_tests: [unique, not_null]
+      - name: contract_title
+        data_tests: [not_null]
+      - name: supplier_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('suppliers')
+                field: supplier_id
+      - name: department
+        data_tests: [not_null]
+      - name: spending_pace
+        data_tests: [not_null]
+      - name: awarded
+        data_tests: [not_null]
+
+  - name: contract_suppliers
+    description: Every supplier on each contract in the report, with its role and share.
+    columns:
+      - name: contract_number
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('contracts')
+                field: contract_number
+
+  - name: suppliers
+    description: One row for each prime contractor.
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+      - name: supplier
+        data_tests: [unique, not_null]
+
+  - name: set_aside
+    description: Active contracts left out because their published amounts can't be right.
+  - name: run_info
+    description: Totals about this run.
+  - name: data_checks
+    description: The findings shown on the Data Checks page.

@@ -1,0 +1,46 @@
+name: Weekly refresh
+
+on:
+  schedule:
+    - cron: "17 16 * * 1"   # Mondays at 16:17 UTC, after the city's weekly update
+  workflow_dispatch:        # Adds a Run button on the Actions page
+  pull_request:             # Tests a change before it is merged, without saving any data
+
+permissions:
+  contents: read
+
+concurrency: weekly-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write       # Lets the job save the new files
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Download from the city's API
+        run: python extract.py
+        env:
+          SODA_APP_TOKEN: ${{ secrets.SODA_APP_TOKEN }}
+
+      - name: Build and test the tables
+        run: dbt build --profiles-dir .
+
+      - name: Save the files for Power BI
+        run: python export.py
+
+      - name: Commit the new files
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data history
+          git diff --cached --quiet || git commit -m "Refresh data"
+          git push
